@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Net;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
@@ -45,9 +46,9 @@ namespace NzbDrone.Core.Test.IndexerTests
             _requests = new List<HttpRequest>();
 
             Mocker.GetMock<IIndexerHttpClient>()
-                .Setup(o => o.ExecuteProxiedAsync(It.IsAny<HttpRequest>(), It.IsAny<ProviderDefinition>()))
-                .Callback<HttpRequest, ProviderDefinition>((r, _) => _requests.Add(r))
-                .ReturnsAsync((HttpRequest r, ProviderDefinition _) => new HttpResponse(r, new HttpHeader(), new CookieCollection(), feed));
+                .Setup(o => o.ExecuteProxiedAsync(It.IsAny<HttpRequest>(), It.IsAny<ProviderDefinition>(), It.IsAny<CancellationToken>()))
+                .Callback<HttpRequest, ProviderDefinition, CancellationToken>((r, _, _) => _requests.Add(r))
+                .ReturnsAsync((HttpRequest r, ProviderDefinition _, CancellationToken _) => new HttpResponse(r, new HttpHeader(), new CookieCollection(), feed));
         }
 
         private Task FetchAsync()
