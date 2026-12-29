@@ -6,7 +6,7 @@ import styles from './HistoryRowParameter.css';
 interface HistoryRowParameterProps {
   title: string;
   value: string;
-  queryType: HistoryQueryType;
+  queryType?: HistoryQueryType;
 }
 
 function HistoryRowParameter(props: HistoryRowParameterProps) {

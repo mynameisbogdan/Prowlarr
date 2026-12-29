@@ -9,30 +9,20 @@ import HistoryEventTypeCell from 'History/HistoryEventTypeCell';
 import { historyParameters } from 'History/HistoryRow';
 import HistoryRowParameter from 'History/HistoryRowParameter';
 import Indexer from 'Indexer/Indexer';
-import { HistoryData } from 'typings/History';
+import { HistoryData, HistoryEventType } from 'typings/History';
 import translate from 'Utilities/String/translate';
 import styles from './IndexerHistoryRow.css';
 
 interface IndexerHistoryRowProps {
   data: HistoryData;
   date: string;
-  eventType: string;
+  eventType: HistoryEventType;
   successful: boolean;
   indexer: Indexer;
-  shortDateFormat: string;
-  timeFormat: string;
 }
 
 function IndexerHistoryRow(props: IndexerHistoryRowProps) {
-  const {
-    data,
-    date,
-    eventType,
-    successful,
-    indexer,
-    shortDateFormat,
-    timeFormat,
-  } = props;
+  const { data, date, eventType, successful, indexer } = props;
 
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
 
@@ -58,7 +48,9 @@ function IndexerHistoryRow(props: IndexerHistoryRowProps) {
         successful={successful}
       />
 
-      <TableRowCell className={styles.query}>{data.query}</TableRowCell>
+      <TableRowCell className={styles.query}>
+        {'query' in data ? data.query : ''}
+      </TableRowCell>
 
       <TableRowCell>
         <div className={styles.parametersContent}>
@@ -68,7 +60,7 @@ function IndexerHistoryRow(props: IndexerHistoryRowProps) {
                 key={parameter.key}
                 title={parameter.title}
                 value={data[parameter.key as keyof HistoryData].toString()}
-                queryType={data.queryType}
+                queryType={'queryType' in data ? data.queryType : undefined}
               />
             );
           })}
@@ -78,7 +70,7 @@ function IndexerHistoryRow(props: IndexerHistoryRowProps) {
       <RelativeDateCell date={date} includeSeconds={true} />
 
       <TableRowCell className={styles.source}>
-        {data.source ? data.source : null}
+        {'source' in data && data.source ? data.source : null}
       </TableRowCell>
 
       <TableRowCell className={styles.details}>
@@ -95,8 +87,6 @@ function IndexerHistoryRow(props: IndexerHistoryRowProps) {
         date={date}
         data={data}
         indexer={indexer}
-        shortDateFormat={shortDateFormat}
-        timeFormat={timeFormat}
         onModalClose={onDetailsModalClose}
       />
     </TableRow>

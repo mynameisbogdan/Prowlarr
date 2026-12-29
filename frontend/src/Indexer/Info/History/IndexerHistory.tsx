@@ -5,6 +5,7 @@ import AppState from 'App/State/AppState';
 import { IndexerHistoryAppState } from 'App/State/IndexerAppState';
 import Alert from 'Components/Alert';
 import LoadingIndicator from 'Components/Loading/LoadingIndicator';
+import Column from 'Components/Table/Column';
 import Table from 'Components/Table/Table';
 import TableBody from 'Components/Table/TableBody';
 import { kinds } from 'Helpers/Props';
@@ -14,13 +15,13 @@ import {
   fetchIndexerHistory,
 } from 'Store/Actions/indexerHistoryActions';
 import { createIndexerSelectorForHook } from 'Store/Selectors/createIndexerSelector';
-import createUISettingsSelector from 'Store/Selectors/createUISettingsSelector';
 import translate from 'Utilities/String/translate';
 import IndexerHistoryRow from './IndexerHistoryRow';
 
-const columns = [
+const columns: Column[] = [
   {
     name: 'eventType',
+    label: '',
     isVisible: true,
   },
   {
@@ -53,13 +54,10 @@ const columns = [
 function createIndexerHistorySelector() {
   return createSelector(
     (state: AppState) => state.indexerHistory,
-    createUISettingsSelector(),
     (state: AppState) => state.history.pageSize,
-    (indexerHistory: IndexerHistoryAppState, uiSettings, pageSize) => {
+    (indexerHistory: IndexerHistoryAppState, pageSize) => {
       return {
         ...indexerHistory,
-        shortDateFormat: uiSettings.shortDateFormat,
-        timeFormat: uiSettings.timeFormat,
         pageSize,
       };
     }
@@ -71,15 +69,9 @@ interface IndexerHistoryProps {
 }
 
 function IndexerHistory(props: IndexerHistoryProps) {
-  const {
-    isFetching,
-    isPopulated,
-    error,
-    items,
-    shortDateFormat,
-    timeFormat,
-    pageSize,
-  } = useSelector(createIndexerHistorySelector());
+  const { isFetching, isPopulated, error, items, pageSize } = useSelector(
+    createIndexerHistorySelector()
+  );
 
   const indexer = useSelector(
     createIndexerSelectorForHook(props.indexerId)
@@ -119,13 +111,7 @@ function IndexerHistory(props: IndexerHistoryProps) {
         <TableBody>
           {items.map((item) => {
             return (
-              <IndexerHistoryRow
-                key={item.id}
-                indexer={indexer}
-                shortDateFormat={shortDateFormat}
-                timeFormat={timeFormat}
-                {...item}
-              />
+              <IndexerHistoryRow key={item.id} indexer={indexer} {...item} />
             );
           })}
         </TableBody>
